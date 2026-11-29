@@ -10,16 +10,15 @@ const CFG = {
   whatsapp: "5575983745577",                // DDI + DDD + número, só dígitos
   tiposPedido: ["Retirar no local", "Entrega", "Comer no local"],
   tipoEntrega: "Entrega",                   // quando escolher este, pede rua, bairro e número
-  endereco: "Seu endereço aqui",
+  endereco: "",                             // deixe "" para não mostrar endereço no rodapé
   horario: "Ter a dom, 18h às 23h",
   instagram: "barpizzabr242",               // sem o @; deixe "" para esconder
 
   rodizio: {                                // só informação (não vai para o carrinho)
     ativo: true,
     titulo: "Rodízio completo",
-    texto: "Servido somente no local. Não é vendido para entrega nem retirada.",
     preco: 45.00,
-    texto: "valor por pessoa, com direito a todas as pizzas do cardápio, à vontade."
+    texto: "Servido somente no local. Valor por pessoa, com direito a todas as pizzas do cardápio, à vontade."
   },
 
   cores: {
@@ -29,13 +28,11 @@ const CFG = {
     adicionar: "#d7352b"
   },
 
-  // Cada categoria vira uma seção e um link no menu.
-  // Categoria com "tamanhos" mostra os botões P/M/G no topo da seção.
-  // Item com tamanhos: ["Nome", "Descrição", [preço P, preço M, preço G]]
-  // Item sem tamanhos: ["Nome", "Descrição", preço]
+  // maxSabores: [qtd sabores P, qtd sabores M, qtd sabores G]
   categorias: [
-    { titulo: "Pizzas", sub: "Escolha o tamanho nos botões e toque no preço para adicionar.", prefixo: "Pizza",
-      tamanhos: [["P", "4 fatias"], ["M", "6 fatias"], ["G", "8 fatias"]],
+    { titulo: "Pizzas", sub: "P: 1 sabor · M: até 2 sabores · G: até 3 sabores (vale o maior valor).", prefixo: "Pizza",
+      tamanhos: [["P", "4 fatias · 1 sabor"], ["M", "6 fatias · até 2"], ["G", "8 fatias · até 3"]],
+      maxSabores: [1, 2, 3],
       itens: [
         ["Mussarela", "Molho de tomate especial, mussarela e orégano", [35, 45, 55]],
         ["Calabresa", "Calabresa, mussarela, azeitonas verdes e pretas e orégano", [35, 45, 55]],
@@ -72,8 +69,9 @@ const CFG = {
         ["Filé mignon", "Mussarela, filé mignon ao molho branco, catupiry e orégano", [35, 45, 55]],
         ["A moda 242", "Mussarela, requeijão cremoso, lombinho, tomate seco, bacon, parmesão e orégano", [42, 52, 62]]
       ]},
-    { titulo: "Pizzas doces", sub: "Escolha o tamanho nos botões e toque no preço para adicionar.", prefixo: "Pizza doce",
-      tamanhos: [["P", "4 fatias"], ["M", "6 fatias"], ["G", "8 fatias"]],
+    { titulo: "Pizzas doces", sub: "P: 1 sabor · M: até 2 sabores · G: até 3 sabores (vale o maior valor).", prefixo: "Pizza doce",
+      tamanhos: [["P", "4 fatias · 1 sabor"], ["M", "6 fatias · até 2"], ["G", "8 fatias · até 3"]],
+      maxSabores: [1, 2, 3],
       itens: [
         ["Chocolate com morango", "Chocolate cremoso e fatia de morango", [30, 40, 50]],
         ["Mista", "Chocolate ao leite cremoso e chocolate branco cremoso", [30, 40, 50]],
@@ -120,20 +118,28 @@ $("nome").textContent = CFG.nome; $("slogan").textContent = CFG.slogan; $("desc"
 CFG.selo.length ? $("selo").innerHTML = `<small>${CFG.selo[0]}</small><b>${CFG.selo[1] || ""}</b>` : $("selo").remove();
 CFG.destaque ? $("dest").textContent = CFG.destaque : $("dest").remove();
 $("cl-tipo").innerHTML = CFG.tiposPedido.map(t => `<option>${t}</option>`).join("");
-$("rodape").innerHTML = `${CFG.endereco}<br>${CFG.horario}` + (CFG.instagram ? `<br><a href="https://instagram.com/${CFG.instagram}">@${CFG.instagram}</a>` : "");
+
+const rodLinhas = [
+  CFG.endereco,
+  CFG.horario,
+  CFG.instagram ? `<a href="https://instagram.com/${CFG.instagram}">@${CFG.instagram}</a>` : ""
+].filter(Boolean);
+$("rodape").innerHTML = rodLinhas.join("<br>");
+
 $("cl-tipo").onchange = () => { $("campos-entrega").hidden = $("cl-tipo").value !== CFG.tipoEntrega; };
 
-const items = {}, cart = {}, tam = {};   // tam[i] = tamanho escolhido na categoria i (0 = P, 1 = M, 2 = G)
+const items = {}, cart = {}, tam = {}, sel = {};
 let menu = "";
 if (CFG.rodizio.ativo) {
   menu += `<a href="#rodizio">Rodízio</a>`;
   $("rod").innerHTML = `<section id="rodizio"><h2>Rodízio</h2><div class="rod"><h3>${CFG.rodizio.titulo}</h3><p>${CFG.rodizio.texto}</p><p class="pr" style="font-size:20px;margin-top:10px">${brl(CFG.rodizio.preco)} por pessoa</p></div></section>`;
 }
 $("cats").innerHTML = CFG.categorias.map((c, i) => { menu += `<a href="#c${i}">${c.titulo}</a>`; return `<section id="c${i}"></section>`; }).join("");
-$("menu").innerHTML = menu + `<a href="#dados">Seus dados</a>`;
+$("menu").innerHTML = menu + `<a href="#dados">Seu cadastro</a>`;
 
 CFG.categorias.forEach((c, i) => {
   tam[i] = 0;
+  sel[i] = [];
   const pre = c.prefixo ? c.prefixo + " " : "";
   c.itens.forEach((it, j) => {
     if (c.tamanhos) c.tamanhos.forEach((t, k) => { items[`${i}-${j}-${k}`] = { n: `${pre}${it[0]} (${t[0]}${t[1] ? " · " + t[1] : ""})`, p: it[2][k] }; });
@@ -142,13 +148,32 @@ CFG.categorias.forEach((c, i) => {
   renderCat(i);
 });
 
-// Desenha uma categoria: barra de tamanhos (se tiver) + lista com o preço do tamanho escolhido
+function maxSab(i) {
+  const c = CFG.categorias[i];
+  return c.maxSabores ? (c.maxSabores[tam[i]] || 1) : 1;
+}
+
 function renderCat(i) {
   const c = CFG.categorias[i];
+  const ms = maxSab(i);
   let h = `<h2>${c.titulo}</h2><p class="sub">${c.sub || "&nbsp;"}</p>`;
   if (c.tamanhos) {
     h += `<div class="seletor-tamanhos" role="group" aria-label="Tamanho">` + c.tamanhos.map((t, k) =>
       `<button class="btn-tam${k === tam[i] ? " ativo" : ""}" data-tam="${k}" aria-pressed="${k === tam[i]}"><strong>${t[0]}</strong><small>${t[1] || "&nbsp;"}</small></button>`).join("") + `</div>`;
+  }
+  if (ms > 1) {
+    const tLabel = c.tamanhos[tam[i]][0];
+    const escolhidos = sel[i];
+    const maiorPreco = escolhidos.length ? Math.max(...escolhidos.map(j => c.itens[j][2][tam[i]])) : 0;
+    const nomesSel = escolhidos.map(j => c.itens[j][0]).join(" + ");
+    h += `<div id="mont-${i}" style="background:#fff8e6;border:2px solid var(--yl);border-radius:12px;padding:12px;margin:10px 0 14px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <strong>Monte sua ${c.prefixo || c.titulo} ${tLabel} (${escolhidos.length}/${ms} sabores)</strong>
+        ${escolhidos.length ? `<button type="button" data-limpar="${i}" style="background:none;border:none;color:var(--rd);font-weight:700;cursor:pointer;text-decoration:underline">Limpar</button>` : ""}
+      </div>
+      <p style="margin:6px 0 10px;font-size:14px">${escolhidos.length ? `Sabores: <b>${nomesSel}</b>` : `Toque em <b>+ Sabor</b> nos sabores abaixo (até ${ms}).`}</p>
+      ${escolhidos.length ? `<button type="button" data-add-combo="${i}" style="width:100%;padding:12px;border:none;border-radius:10px;background:var(--gr);color:#fff;font-weight:700;font-size:15px;cursor:pointer">Adicionar ao pedido · ${brl(maiorPreco)}</button>` : ""}
+    </div>`;
   }
   h += c.itens.map((it, j) => {
     const id = c.tamanhos ? `${i}-${j}-${tam[i]}` : `${i}-${j}`;
@@ -157,37 +182,148 @@ function renderCat(i) {
   $("c" + i).innerHTML = h;
   $("c" + i).querySelectorAll("[data-id]").forEach(e => ctl(e.dataset.id));
 }
+
 function nota(i, j) {
   const e = document.querySelector(`[data-nota="${i}-${j}"]`); if (!e) return;
-  const l = CFG.categorias[i].tamanhos.map((t, k) => cart[`${i}-${j}-${k}`] ? `${t[0]} ×${cart[`${i}-${j}-${k}`]}` : "").filter(Boolean);
-  e.textContent = l.length ? "No carrinho: " + l.join(" · ") : "";
+  const c = CFG.categorias[i];
+  const l = c.tamanhos.map((t, k) => cart[`${i}-${j}-${k}`] ? `${t[0]} ×${cart[`${i}-${j}-${k}`]}` : "").filter(Boolean);
+  const qtdNoCombo = sel[i].filter(x => x === j).length;
+  if (qtdNoCombo) l.push(`Selecionado (${qtdNoCombo}x)`);
+  e.textContent = l.length ? "Status: " + l.join(" · ") : "";
 }
+
 function ctl(id) {
   const el = document.querySelector(`[data-id="${id}"]`); if (!el) return;
-  const n = cart[id] || 0, x = items[id];
+  const p = id.split("-");
+  const i = +p[0], j = +p[1];
+  const ms = maxSab(i);
+  const x = items[id];
+
+  if (p.length === 3 && ms > 1) {
+    const k = +p[2];
+    const preco = CFG.categorias[i].itens[j][2][k];
+    const cheio = sel[i].length >= ms;
+    const qtd = sel[i].filter(s => s === j).length;
+    el.innerHTML = qtd
+      ? `<span class="pp">${brl(preco)}</span><button aria-label="Tirar sabor" data-unpick="${i}-${j}">−</button><span>${qtd}</span><button class="a" aria-label="Mais um sabor" data-pick="${i}-${j}" ${cheio ? 'disabled style="opacity:.45"' : ""}>+</button>`
+      : `<button class="padd" data-pick="${i}-${j}" ${cheio ? 'disabled style="opacity:.45"' : ""}>${brl(preco)} · + Sabor</button>`;
+    nota(i, j);
+    return;
+  }
+
+  const n = cart[id] || 0;
   el.innerHTML = n
     ? `<span class="pp">${brl(x.p)}</span><button aria-label="Tirar ${x.n}" data-d="-1">−</button><span>${n}</span><button class="a" aria-label="Adicionar ${x.n}" data-d="1">+</button>`
     : `<button class="padd" aria-label="Adicionar ${x.n}" data-d="1">${brl(x.p)} +</button>`;
-  const p = id.split("-"); if (p.length === 3) nota(p[0], p[1]);
+  if (p.length === 3) nota(i, j);
 }
+
+function renderCartList() {
+  const box = $("itens");
+  if (!box) return;
+  const chaves = Object.keys(cart).filter(id => cart[id] > 0);
+  if (!chaves.length) { box.innerHTML = ""; return; }
+  box.innerHTML = chaves.map(id => {
+    const x = items[id], n = cart[id];
+    return `<div class="it" style="padding:8px 0">
+      <div><strong>${n}x ${x.n}</strong><br><small>${brl(x.p * n)}</small></div>
+      <div class="q">
+        <button aria-label="Tirar" data-cart-d="${id}" data-v="-1">−</button>
+        <span>${n}</span>
+        <button class="a" aria-label="Adicionar" data-cart-d="${id}" data-v="1">+</button>
+      </div>
+    </div>`;
+  }).join("");
+}
+
 document.addEventListener("click", e => {
   const bt = e.target.closest("[data-tam]");
   if (bt) {
-    const i = +bt.closest("section").id.slice(1); tam[i] = +bt.dataset.tam; renderCat(i);
-    $("c" + i).querySelector(`[data-tam="${tam[i]}"]`).focus(); return;
+    const i = +bt.closest("section").id.slice(1);
+    tam[i] = +bt.dataset.tam;
+    sel[i] = [];
+    renderCat(i);
+    $("c" + i).querySelector(`[data-tam="${tam[i]}"]`).focus();
+    return;
   }
+
+  const pk = e.target.closest("[data-pick]");
+  if (pk) {
+    const [i, j] = pk.dataset.pick.split("-").map(Number);
+    if (sel[i].length < maxSab(i)) {
+      sel[i].push(j);
+      renderCat(i);
+    }
+    return;
+  }
+
+  const upk = e.target.closest("[data-unpick]");
+  if (upk) {
+    const [i, j] = upk.dataset.unpick.split("-").map(Number);
+    const idx = sel[i].lastIndexOf(j);
+    if (idx !== -1) {
+      sel[i].splice(idx, 1);
+      renderCat(i);
+    }
+    return;
+  }
+
+  const lm = e.target.closest("[data-limpar]");
+  if (lm) {
+    const i = +lm.dataset.limpar;
+    sel[i] = [];
+    renderCat(i);
+    return;
+  }
+
+  const ac = e.target.closest("[data-add-combo]");
+  if (ac) {
+    const i = +ac.dataset.addCombo;
+    const c = CFG.categorias[i];
+    const k = tam[i];
+    const escolhidos = sel[i];
+    if (!escolhidos.length) return;
+    const preco = Math.max(...escolhidos.map(j => c.itens[j][2][k]));
+    const nomes = escolhidos.map(j => c.itens[j][0]).join(" / ");
+    const tInfo = c.tamanhos[k];
+    const pre = c.prefixo ? c.prefixo + " " : "";
+    const comboId = `combo-${i}-${k}-${escolhidos.slice().sort((a,b)=>a-b).join("_")}`;
+    items[comboId] = {
+      n: `${pre}${nomes} (${tInfo[0]}${tInfo[1] ? " · " + tInfo[1].split(" · ")[0] : ""})`,
+      p: preco
+    };
+    cart[comboId] = (cart[comboId] || 0) + 1;
+    sel[i] = [];
+    renderCat(i);
+    up();
+    return;
+  }
+
+  const cd = e.target.closest("[data-cart-d]");
+  if (cd) {
+    const id = cd.dataset.cartD;
+    const v = +cd.dataset.v;
+    cart[id] = Math.max(0, (cart[id] || 0) + v);
+    if (!id.startsWith("combo-")) ctl(id);
+    up();
+    return;
+  }
+
   const b = e.target.closest("[data-d]"); if (!b) return;
   const id = b.closest("[data-id]").dataset.id;
   cart[id] = Math.max(0, (cart[id] || 0) + +b.dataset.d); ctl(id); up();
   const f = document.querySelector(`[data-id="${id}"] [data-d="1"]`); if (f) f.focus();
 });
+
 function up() {
   let t = 0, c = 0;
   for (const id in cart) { t += cart[id] * items[id].p; c += cart[id]; }
   $("tot").textContent = brl(t);
   $("cnt").textContent = c ? c + (c > 1 ? " itens" : " item") : "Carrinho vazio";
   $("go").disabled = !c;
+  renderCartList();
 }
+
 function falta(id, msg) { const e = $(id); e.focus(); e.placeholder = msg; return false; }
 $("go").onclick = () => {
   const nome = $("cl-nome").value.trim(), tipo = $("cl-tipo").value, obs = $("cl-obs").value.trim();
