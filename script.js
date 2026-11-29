@@ -192,13 +192,15 @@ function falta(id, msg) { const e = $(id); e.focus(); e.placeholder = msg; retur
 $("go").onclick = () => {
   const nome = $("cl-nome").value.trim(), tipo = $("cl-tipo").value, obs = $("cl-obs").value.trim();
   const rua = $("cl-end").value.trim(), bairro = $("cl-bairro").value.trim(), num = $("cl-num").value.trim();
+  const pag = $("cl-pagamento").value;
   const entrega = tipo === CFG.tipoEntrega;
   if (!nome) return falta("cl-nome", "Digite seu nome para continuar");
   if (entrega && !rua) return falta("cl-end", "Digite a rua para a entrega");
   if (entrega && !bairro) return falta("cl-bairro", "Digite o bairro para a entrega");
   if (entrega && !num) return falta("cl-num", "Digite o número da casa");
+  if (!pag) { $("cl-pagamento").focus(); alert("Selecione a forma de pagamento"); return; }
   let m = `Olá! Pedido de ${nome}:\n`, t = 0;
   for (const id in cart) if (cart[id]) { m += `• ${cart[id]}x ${items[id].n}\n`; t += cart[id] * items[id].p; }
-  m += `\nTotal: ${brl(t)}\n${tipo}` + (entrega ? `\nEndereço: ${rua}, nº ${num}\nBairro: ${bairro}` : "") + (obs ? `\nObs: ${obs}` : "");
+  m += `\nTotal: ${brl(t)}\n${tipo}` + (entrega ? `\nEndereço: ${rua}, nº ${num}\nBairro: ${bairro}` : "") + `\nPagamento: ${pag}` + (obs ? `\nObs: ${obs}` : "");
   window.open(`https://wa.me/${CFG.whatsapp}?text=${encodeURIComponent(m)}`, "_blank");
 };

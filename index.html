@@ -1,35 +1,89 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Site de pedidos</title>
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Nunito+Sans:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
-<header><div class="w">
-<div class="shield" id="selo"></div>
-<div class="nm" id="nome"></div>
-<h1 id="slogan"></h1><p id="desc"></p><span class="tag" id="dest"></span>
-</div></header>
-<nav><div class="w" id="menu"></div></nav>
-<main><div class="w">
-<div id="rod"></div>
-<div id="cats"></div>
-<section id="dados"><h2>Seus dados</h2><p class="sub">Usamos só para montar a mensagem do pedido.</p>
-<input class="in" id="cl-nome" placeholder="Seu nome" autocomplete="name">
-<select class="in" id="cl-tipo"></select>
-<div id="campos-entrega" hidden>
-<input class="in" id="cl-end" placeholder="Rua" autocomplete="street-address">
-<input class="in" id="cl-bairro" placeholder="Bairro">
-<input class="in" id="cl-num" placeholder="Número da casa" inputmode="numeric">
-</div>
-<input class="in" id="cl-obs" placeholder="Observações (sem cebola, troco para…)"></section>
-</div></main>
-<footer><div class="w" id="rodape"></div></footer>
-<div id="bar"><div class="w"><div><div class="d" id="tot">R$ 0,00</div><small id="cnt" style="color:var(--mut)">Carrinho vazio</small></div><button id="go" disabled>Enviar pedido no WhatsApp</button></div></div>
-
-<script src="script.js"></script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Site de pedidos</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Nunito+Sans:wght@400;600;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="w">
+        <div class="shield" id="selo"></div>
+        <div class="nm" id="nome"></div>
+        <h1 id="slogan"></h1>
+        <p id="desc"></p>
+        <span class="tag" id="dest"></span>
+      </div>
+    </header>
+    <nav><div class="w" id="menu"></div></nav>
+    <main>
+      <div class="w">
+        <div id="rod"></div>
+        <div id="cats"></div>
+        <section id="dados">
+          <h2>Seus dados</h2>
+          <p class="sub">Usamos só para montar a mensagem do pedido.</p>
+          <input
+            class="in"
+            id="cl-nome"
+            placeholder="Seu nome"
+            autocomplete="name"
+          />
+          <select class="in" id="cl-tipo"></select>
+          <div id="campos-entrega" hidden>
+            <input
+              class="in"
+              id="cl-end"
+              placeholder="Rua"
+              autocomplete="street-address"
+            />
+            <input class="in" id="cl-bairro" placeholder="Bairro" />
+            <input
+              class="in"
+              id="cl-num"
+              placeholder="Número da casa"
+              inputmode="numeric"
+            />
+          </div>
+          <select class="in" id="cl-pagamento">
+            <option value="">Selecione a forma de pagamento</option>
+            <option value="Dinheiro">Dinheiro</option>
+            <option value="Pix">Pix</option>
+            <option value="Cartão de crédito">Cartão de crédito</option>
+            <option value="Cartão de débito">Cartão de débito</option>
+          </select>
+          <input
+            class="in"
+            id="cl-obs"
+            placeholder="Observações (sem cebola, troco para…)"
+          />
+        </section>
+      </div>
+    </main>
+    <div id="carrinho">
+      <div class="w">
+        <h2>Seu pedido</h2>
+        <div id="itens"></div>
+      </div>
+    </div>
+    <footer><div class="w" id="rodape"></div></footer>
+    <div id="bar">
+      <div class="w">
+        <div>
+          <div class="d" id="tot">R$ 0,00</div>
+          <small id="cnt" style="color: var(--mut)">Carrinho vazio</small>
+        </div>
+        <button id="go" disabled>Enviar pedido no WhatsApp</button>
+      </div>
+    </div>
+    <script src="script.js"></script>
+  </body>
 </html>
