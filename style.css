@@ -1,0 +1,42 @@
+:root{--bg:#fff;--sf:#f4f1ec;--tx:#22252a;--mut:#5d6168;--asf:#22252a;--yl:#f2b705;--rd:#d7352b;--gr:#2f6b3f;--ln:#e3ddd2}
+@media(prefers-color-scheme:dark){:root{--bg:#17191c;--sf:#212428;--tx:#f2efe9;--mut:#a9adb3;--ln:#33373d}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:400 16px/1.5 "Nunito Sans",system-ui,sans-serif}
+h1,h2,.d{font-family:"Archivo Black",Impact,sans-serif;font-weight:400}
+header{background:var(--asf);color:#fff;padding:28px 20px 34px;border-bottom:8px solid var(--yl)}
+.w{max-width:760px;margin:0 auto}
+.shield{display:inline-block;background:#fff;color:#111;border:3px solid #111;border-radius:6px 6px 22px 22px;padding:2px 14px 8px;text-align:center;line-height:1;font-family:"Archivo Black",sans-serif}
+.shield small{display:block;font-size:11px;margin-bottom:2px}.shield b{font-size:30px;font-weight:400}
+.nm{font:800 18px "Nunito Sans",sans-serif;margin:12px 0 0}
+h1{font-size:clamp(28px,7.5vw,44px);line-height:1.05;margin:10px 0 8px}
+header p{margin:0;color:#d7d9dc;max-width:46ch}
+.tag{display:inline-block;margin-top:14px;background:var(--yl);color:#111;font-weight:800;padding:6px 12px;border-radius:4px}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--ln);overflow-x:auto;white-space:nowrap}
+nav a{display:inline-block;padding:14px 16px;color:var(--tx);text-decoration:none;font-weight:800}
+a:focus-visible,button:focus-visible,.in:focus-visible{outline:3px solid var(--rd);outline-offset:2px}
+main{padding:8px 20px 140px}
+section{padding-top:28px;scroll-margin-top:52px}
+h2{font-size:26px;margin:0 0 4px}.sub{color:var(--mut);margin:0 0 14px}
+.it{display:flex;gap:12px;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid var(--ln)}
+.it h3{margin:0;font-size:17px}.it p{margin:2px 0 0;color:var(--mut);font-size:14px}.pr{font-weight:800;color:var(--gr);white-space:nowrap}
+.q{display:flex;align-items:center;gap:10px}
+.q button{width:36px;height:36px;border-radius:50%;border:2px solid var(--tx);background:none;color:var(--tx);font-weight:800;font-size:20px;line-height:1;font-family:inherit;cursor:pointer}
+.q button.a{background:var(--rd);border-color:var(--rd);color:#fff}
+.q span{min-width:18px;text-align:center;font-weight:800}
+.rod{background:var(--asf);color:#fff;border-radius:10px;padding:20px;border-left:8px solid var(--yl)}
+.rod h3{margin:0 0 6px;font:400 22px "Archivo Black",sans-serif}.rod p{margin:4px 0;color:#d7d9dc}.rod .pr{color:var(--yl);font-size:20px}
+#bar{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--ln);padding:12px 20px calc(12px + env(safe-area-inset-bottom,0px))}
+#bar .w{display:flex;gap:12px;align-items:center;justify-content:space-between}
+#go{background:var(--gr);color:#fff;border:0;border-radius:8px;padding:14px 20px;font-weight:800;font-size:16px;font-family:inherit;cursor:pointer}
+#go:disabled{background:var(--mut);opacity:.6;cursor:not-allowed}
+.in{width:100%;padding:12px;border:1px solid var(--ln);border-radius:8px;background:var(--sf);color:var(--tx);font:inherit;margin-top:8px}
+footer{padding:0 20px 30px;color:var(--mut);font-size:14px}footer a{color:inherit}
+.seletor-tamanhos{position:sticky;top:52px;z-index:4;display:flex;gap:10px;padding:10px 0;background:var(--bg)}
+.btn-tam{flex:1;display:flex;flex-direction:column;align-items:center;border:2px solid var(--ln);background:var(--sf);color:var(--tx);border-radius:10px;padding:8px 4px;cursor:pointer;font-family:inherit;line-height:1.25}
+.btn-tam strong{font:400 20px "Archivo Black",sans-serif}
+.btn-tam small{color:var(--mut);font-size:12px}
+.btn-tam.ativo{background:var(--rd);border-color:var(--rd);color:#fff}
+.btn-tam.ativo small{color:#fff}
+.q .padd{width:auto;height:auto;border:0;border-radius:8px;background:var(--rd);color:#fff;padding:9px 12px;font-weight:800;font-size:15px;line-height:1.2;font-family:inherit;white-space:nowrap}
+.pp{font-weight:800;color:var(--gr);margin-right:2px;white-space:nowrap}
+.nota{display:block;color:var(--rd);font-size:13px;font-weight:800}
